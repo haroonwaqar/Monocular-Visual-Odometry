@@ -1,0 +1,11 @@
+numpy
+scipy
+pandas
+matplotlib
+tqdm
+opencv-python<5   # 4.x: OpenCV 5 moved AKAZE out of the main package
+torch
+torchvision
+evo
+# LightGlue is installed from GitHub:
+#   pip install git+https://github.com/cvg/LightGlue.git
