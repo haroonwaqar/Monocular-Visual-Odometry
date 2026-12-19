@@ -4,15 +4,19 @@ build/
 *.o
 *.out
 
-# Temporary test outputs & datasets
+# Temporary test outputs
 results_test/
 old_versions/
 *.zip
+
+# Datasets
 /4seasons-Winter
 /4Seasons-Winter-ReferencePoints
 /kitti_odometry_gray
 /data_odometry_poses
 /data_odometry_calib
+/calibration
+/results
 
 # Python / Virtualenv
 __pycache__/

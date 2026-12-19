@@ -1,0 +1,6 @@
+frontend,motion_threshold_m,motion_start_step,motion_start_gt_step_m,failures_before_motion,failures_after_motion,lost_event_after_motion
+orb,0.05,14,0.11556466450476954,11,0,False
+sift,0.05,14,0.11556466450476954,12,0,False
+akaze,0.05,14,0.11556466450476954,13,1,False
+superpoint_lightglue,0.05,14,0.11556466450476954,10,0,False
+sift_lightglue,0.05,14,0.11556466450476954,13,0,False

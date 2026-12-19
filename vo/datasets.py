@@ -15,33 +15,58 @@ class KittiSequence:
     <root>/poses/<seq>.txt  (poses come in a separate small KITTI zip)."""
 
     def __init__(self, root, seq):
-        root = os.path.abspath(root)
+        root = Path(root).resolve()
         candidates = (
-            os.path.join(root, "sequences", str(seq)),
-            os.path.join(root, "dataset", "sequences", str(seq)),
+            root / "sequences" / str(seq),
+            root / "dataset" / "sequences" / str(seq),
         )
-        d = next((path for path in candidates if os.path.isdir(path)), candidates[0])
-        self.files = sorted(glob.glob(os.path.join(d, "image_0", "*.png")))
+        d = next((path for path in candidates if path.is_dir()), candidates[0])
+        self.files = sorted(glob.glob(str(d / "image_0" / "*.png")))
         if not self.files:
             raise FileNotFoundError(f"no images in {d}/image_0")
-        with open(os.path.join(d, "calib.txt")) as f:
+        calibration_candidates = [d / "calib.txt"]
+        calibration_candidates.extend(
+            parent / "data_odometry_calib" / "sequences" / str(seq) / "calib.txt"
+            for parent in (root, *root.parents)
+        )
+        calibration_file = next(
+            (path for path in calibration_candidates if path.is_file()),
+            calibration_candidates[0],
+        )
+        with calibration_file.open() as f:
             P = None
             for line in f:
                 if line.startswith("P0:"):
                     P = np.array(line.split()[1:], dtype=float).reshape(3, 4)
                     break
         if P is None:
-            raise ValueError(f"no P0 projection matrix in {d}/calib.txt")
+            raise ValueError(f"no P0 projection matrix in {calibration_file}")
         self.K = P[:3, :3].copy()
-        self.timestamps = np.loadtxt(os.path.join(d, "times.txt"))[: len(self.files)]
-        pose_candidates = (
-            os.path.join(root, "poses", f"{seq}.txt"),
-            os.path.join(root, "dataset", "poses", f"{seq}.txt"),
+        self.timestamps = np.atleast_1d(np.loadtxt(d / "times.txt"))
+        if len(self.timestamps) != len(self.files):
+            raise ValueError(
+                f"timestamp/image count mismatch in {d}: "
+                f"{len(self.timestamps)} timestamps, {len(self.files)} images"
+            )
+        pose_candidates = [
+            root / "poses" / f"{seq}.txt",
+            root / "dataset" / "poses" / f"{seq}.txt",
+        ]
+        pose_candidates.extend(
+            parent / "data_odometry_poses" / "poses" / f"{seq}.txt"
+            for parent in (root, *root.parents)
         )
-        pf = next((path for path in pose_candidates if os.path.exists(path)), pose_candidates[0])
+        pf = next((path for path in pose_candidates if path.is_file()), None)
         self.gt = None
-        if os.path.exists(pf):
+        if pf is not None:
             raw = np.loadtxt(pf).reshape(-1, 3, 4)
+            if len(raw) != len(self.files):
+                raise ValueError(
+                    f"pose/image count mismatch for sequence {seq}: "
+                    f"{len(raw)} poses, {len(self.files)} images ({pf})"
+                )
+            if not np.isfinite(raw).all():
+                raise ValueError(f"non-finite pose value in {pf}")
             self.gt = np.tile(np.eye(4), (len(raw), 1, 1))
             self.gt[:, :3, :] = raw
 
