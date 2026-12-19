@@ -1,5 +1,22 @@
 # Classical vs. Learned Features for Monocular Visual Odometry
 
+A small, reproducible study of how much the feature front end affects drift in
+monocular visual odometry. The back end is fixed (essential matrix + RANSAC +
+pose recovery, no loop closure or bundle adjustment), and only the features
+change: ORB, SIFT, AKAZE, SuperPoint + LightGlue, and SIFT + LightGlue.
+
+Experiments:
+- Clean KITTI odometry (sequences 00, 01, 05; first 300 frames)
+- Synthetic degradations on KITTI (blur, darkness, noise, fog)
+- A real snowy recording from the 4Seasons dataset (exploratory)
+
+Metrics: ATE and RPE (evo, Sim(3) alignment), runtime, failed frames, and
+tracking-loss events.
+
+This is a bounded course project (Robotics Vision), not a new method. Each
+step's translation scale is taken from ground truth, so errors mainly reflect
+rotation and direction. See REPORT.md for results and limitations.
+
 This project compares `orb`, `sift`, `akaze`, `superpoint_lightglue`, and
 `sift_lightglue` in a fixed monocular VO pipeline:
 
