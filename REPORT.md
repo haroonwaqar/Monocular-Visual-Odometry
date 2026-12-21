@@ -1,16 +1,32 @@
-# Classical vs. Learned Features for Monocular Visual Odometry
+# How Much Do Environment Conditions Matter?
+## Classical vs. Learned Features for Monocular Visual Odometry on KITTI and Real Snow Datasets
+
+## Introduction
+
+This report summarizes a bounded comparison of five feature front ends for
+monocular visual odometry (VO): ORB, SIFT, AKAZE, SuperPoint+LightGlue, and
+SIFT+LightGlue. The geometric backend is held fixed so the experiments can
+focus on how feature detection and matching affect trajectory error and
+tracking continuity. Evaluation covers short clean KITTI prefixes, a
+synthetic degradation grid, and one real winter recording from 4Seasons.
+Because ground-truth step length is supplied at every frame pair and the
+datasets are sampled only partially, the results describe this experiment;
+they are not a general benchmark of monocular scale recovery or weather
+robustness.
 
 ## Status and scope
 
-This is a **bounded, incomplete validation**, not a full answer to all three
-research questions. The newly supplied KITTI poses enabled a clean baseline
-on the first 300 frames of sequences 00, 01, and 05, in addition to the
-previous 2,000-keyframe 4Seasons winter run. The selected KITTI prefixes
-include two urban routes (00 and 05) and one highway route (01).
+This is a **completed bounded validation**, not a full answer to all three
+research questions. It includes a clean baseline on the first 300 frames of
+KITTI sequences 00, 01, and 05, a 180-run synthetic stress grid on their
+first 100 frames, and a 2,000-keyframe 4Seasons winter run. The selected
+KITTI prefixes include two urban routes (00 and 05) and one highway route
+(01).
 
 The KITTI clean comparison took 7m21.673s. A reduced E2 grid on sequences
-00/01 (100 frames, levels 0/0.4/0.8) completed 120 runs in 20m16.623s.
-Full-route KITTI and longer 4Seasons runs have not been run.
+00/01 (100 frames, levels 0/0.4/0.8) completed 120 runs in 20m16.623s; a
+60-run sequence-05 extension completed the full 180-run grid. Full-route
+KITTI and longer 4Seasons runs have not been run.
 
 ## Method and setup
 
@@ -51,10 +67,9 @@ the reported runtimes are **not like-for-like** and must not be used to rank
 front ends by speed. Separate short learned-device checks compared CPU and
 MPS.
 
-The available 4Seasons data is the winter set.
-sequence name: unknown, to be filled in by the student. The workspace
-contains no archive, sequence-specific README, or metadata identifying a
-more specific sequence name.
+The available 4Seasons data is one winter recording,
+`office_loop_5_train (winter, cloudy/snowy, afternoon)`, identified for this project. Only its first 2,000 keyframes were evaluated. No sunny recording of the same route is available,
+so the result cannot isolate a snow or weather effect.
 
 ## Results: KITTI clean prefixes, first 300 frames
 
@@ -279,8 +294,8 @@ cannot show that their broader ranking fails under all conditions.
   recording; only one run per front end is included in the main table.
 - Native keyframe sampling is irregular, with long gaps; dense GT was not
   interpolated. The sampling differs from a strict every-third-image stride.
-- GT step scale is supplied at each step, and Sim(3) cannot correct
-  step-to-step scale error.
+- GT step scale is supplied at each step, so monocular scale recovery is not
+  evaluated; Sim(3) alignment does not change this limitation.
 - All methods' first snow lost-step declaration is at step 5, before motion
   begins; none has a five-failure streak after step 14.
 - MPS and CPU produce small but repeatable numerical differences on the
@@ -318,5 +333,21 @@ cannot show that their broader ranking fails under all conditions.
   [Paper](https://arxiv.org/abs/2009.06364) ·
   [official dataset page](https://cvg.cit.tum.de/data/datasets/4seasons-dataset) ·
   [dataset structure](https://www.4seasons-dataset.com/documentation).
-- Nagy & Hollosi (2025), *Engineering Proceedings*, 113(1), 16; citation and
-  prior benchmark findings as specified in the project brief.
+- A. Nagy and J. Hollósi, “A Comparative Evaluation of Classical and Deep
+  Learning-Based Visual Odometry Methods for Autonomous Vehicle Navigation,”
+  *Engineering Proceedings*, vol. 113, no. 1, art. 16, 2025,
+  doi: [10.3390/engproc2025113016](https://doi.org/10.3390/engproc2025113016).
+
+## Conclusion
+
+Within the tested prefixes, SIFT achieved the lowest mean ATE on clean KITTI
+and on the single 4Seasons winter subset, while the best clean KITTI front
+end varied by route. The stress grid recorded 12 distinct five-frame loss
+streaks, all on KITTI sequence 01 at sampled level 0.8; neither
+LightGlue-based front end had such a streak in this grid. These are
+descriptive results, not statistically proven general conclusions. Only one
+winter recording was evaluated, no sunny same-route comparison exists,
+synthetic fog has no depth model, degradation levels were limited to 0, 0.4,
+and 0.8, and GT step lengths were supplied. A broader paired-route study
+with controlled hardware and monocular scale estimation is needed to
+establish how environment conditions affect VO more generally.
